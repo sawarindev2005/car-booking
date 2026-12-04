@@ -73,7 +73,7 @@ export default function Register() {
         </button>
       </form>
       <p className="mt-4 text-sm text-muted">
-        มีบัญชีอยู่แล้ว? <Link to="/login" className="font-medium text-road hover:underline">เข้าสู่ระบบ</Link>
+        มีบัญชีอยู่แล้ว? <Link to="/login" className="font-medium text-forest hover:underline">เข้าสู่ระบบ</Link>
       </p>
     </div>
   )

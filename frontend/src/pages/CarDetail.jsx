@@ -57,17 +57,17 @@ export default function CarDetail() {
 
   return (
     <div>
-      <p className="mb-4 text-sm"><Link to="/cars" className="text-road hover:underline">รถทั้งหมด</Link> / {car.brand} {car.model}</p>
+      <p className="mb-4 text-sm"><Link to="/cars" className="text-forest hover:underline">รถทั้งหมด</Link> / {car.brand} {car.model}</p>
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-6">
           <div>
-            <CarImage url={mainImage?.imageUrl} alt={`${car.brand} ${car.model}`} className="aspect-[16/10] w-full rounded-lg border border-line" />
+            <CarImage url={mainImage?.imageUrl} alt={`${car.brand} ${car.model}`} className="aspect-[16/10] w-full rounded-sm border border-line" />
             {car.images.length > 1 && (
               <ul className="mt-2 flex gap-2 overflow-x-auto pb-1" aria-label="รูปภาพรถ">
                 {car.images.map((img, i) => (
                   <li key={img.id} className="shrink-0">
                     <button type="button" onClick={() => setSelectedImage(img.id)} aria-label={`ดูรูปที่ ${i + 1}`} aria-current={img.id === mainImage.id}
-                      className={`block overflow-hidden rounded-md border-2 ${img.id === mainImage.id ? 'border-road' : 'border-line'}`}>
+                      className={`block overflow-hidden rounded-sm border-2 ${img.id === mainImage.id ? 'border-forest' : 'border-line'}`}>
                       <img src={img.imageUrl} alt="" loading="lazy" className="h-16 w-24 object-cover" />
                     </button>
                   </li>
@@ -87,7 +87,7 @@ export default function CarDetail() {
           </div>
           <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4">
             {[['ที่นั่ง', `${car.seats} ที่นั่ง`], ['เกียร์', TRANSMISSIONS[car.transmission]], ['เชื้อเพลิง', FUELS[car.fuelType]], ['ประเภท', CAR_TYPES[car.type]]].map(([k, v]) => (
-              <div key={k} className="bg-white p-4"><dt className="text-sm text-muted">{k}</dt><dd className="mt-0.5 font-medium">{v}</dd></div>
+              <div key={k} className="bg-ivory p-4"><dt className="text-sm text-muted">{k}</dt><dd className="mt-0.5 font-medium">{v}</dd></div>
             ))}
           </dl>
 
@@ -134,7 +134,7 @@ export default function CarDetail() {
             ) : (
               <>
                 <AvailabilityCalendar booked={booked} start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e) }} />
-                <div className="rounded-md bg-paper p-3 text-sm">
+                <div className="rounded-sm bg-paper p-3 text-sm">
                   {days > 0 ? (
                     <>
                       <p>รับรถ {formatDate(start)} คืนรถ {formatDate(end)}</p>

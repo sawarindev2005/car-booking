@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
 const tab = ({ isActive }) =>
-  `whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'border-road text-road-dark' : 'border-transparent text-muted hover:text-ink'}`
+  `whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'border-forest text-forest-dark' : 'border-transparent text-muted hover:text-ink'}`
 
 export default function AdminLayout() {
   return (

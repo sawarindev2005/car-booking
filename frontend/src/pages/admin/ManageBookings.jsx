@@ -75,9 +75,9 @@ export default function ManageBookings() {
       {actionError && <Alert>{actionError}</Alert>}
 
       {waiting.length > 0 && (
-        <section id="slips" aria-labelledby="waiting-title" className="rounded-lg border-2 border-plate-dark bg-plate/10 p-4">
+        <section id="slips" aria-labelledby="waiting-title" className="rounded-sm border-2 border-brass-dark bg-brass/10 p-4">
           <h2 id="waiting-title" className="text-lg">สลิปรอตรวจสอบ ({waiting.length})</h2>
-          <ul className="mt-3 divide-y divide-plate-dark/30">
+          <ul className="mt-3 divide-y divide-brass-dark/30">
             {waiting.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <div className="text-sm">
@@ -143,7 +143,7 @@ export default function ManageBookings() {
                         {b.paymentStatus ? (
                           <div className="flex flex-col items-start gap-1.5">
                             <Badge map={PAYMENT_STATUS} value={b.paymentStatus} />
-                            <button type="button" className="text-xs font-medium text-road hover:underline"
+                            <button type="button" className="text-xs font-medium text-forest hover:underline"
                               onClick={() => setSlip({ paymentId: b.paymentId, status: b.paymentStatus, amount: b.totalPrice, subtitle: `การจอง #${b.id} · ${b.userName}` })}>
                               ดูสลิป
                             </button>

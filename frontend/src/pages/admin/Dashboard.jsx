@@ -35,11 +35,11 @@ export default function Dashboard() {
           <p className="text-sm text-muted">รถว่างวันนี้</p>
           <p className="mt-1 font-display text-4xl font-semibold">{data.availableCarsToday}<span className="ml-2 text-base font-normal text-muted">จาก {data.totalCars} คัน</span></p>
         </div>
-        <Link to="/admin/bookings?status=PENDING" className="panel p-5 transition-colors hover:border-road">
+        <Link to="/admin/bookings?status=PENDING" className="panel p-5 transition-colors hover:border-forest">
           <p className="text-sm text-muted">การจองรอยืนยัน</p>
           <p className="mt-1 font-display text-4xl font-semibold">{data.bookingsByStatus.PENDING}</p>
         </Link>
-        <Link to="/admin/bookings#slips" className={`panel p-5 transition-colors hover:border-road ${waiting > 0 ? 'border-plate-dark bg-plate/10' : ''}`}>
+        <Link to="/admin/bookings#slips" className={`panel p-5 transition-colors hover:border-forest ${waiting > 0 ? 'border-brass-dark bg-brass/10' : ''}`}>
           <p className="text-sm text-muted">สลิปรอตรวจสอบ</p>
           <p className="mt-1 font-display text-4xl font-semibold">{waiting}</p>
         </Link>

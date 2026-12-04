@@ -18,6 +18,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
+import Credits from './pages/Credits'
 
 // หน้ารายงานโหลดแยก (มีไลบรารีกราฟขนาดใหญ่) เฉพาะตอน admin เปิดหน้านี้
 const Reports = lazy(() => import('./pages/admin/Reports'))
@@ -50,6 +51,7 @@ export default function App() {
           </Route>
         </Route>
 
+        <Route path="/credits" element={<Credits />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

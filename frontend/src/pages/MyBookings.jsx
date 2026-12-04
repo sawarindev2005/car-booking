@@ -41,12 +41,12 @@ function PaymentSection({ booking, onChanged }) {
   }
 
   return (
-    <div className="mt-2 rounded-md bg-paper p-3 text-sm">
+    <div className="mt-2 rounded-sm bg-paper p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">การชำระเงิน</span>
         {st ? <Badge map={PAYMENT_STATUS} value={st} /> : <span className="text-muted">ยังไม่ได้ส่งสลิป</span>}
         {booking.paymentId && (
-          <button type="button" className="text-xs font-medium text-road hover:underline" onClick={() => setViewing(true)}>ดูสลิปที่ส่ง</button>
+          <button type="button" className="text-xs font-medium text-forest hover:underline" onClick={() => setViewing(true)}>ดูสลิปที่ส่ง</button>
         )}
       </div>
 
@@ -97,7 +97,7 @@ function ReviewSection({ booking, onChanged }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 space-y-3 rounded-md bg-paper p-3">
+    <form onSubmit={submit} className="mt-2 space-y-3 rounded-sm bg-paper p-3">
       <div>
         <p className="label">ให้คะแนนรถคันนี้</p>
         <StarInput value={rating} onChange={setRating} />
@@ -174,11 +174,11 @@ export default function MyBookings() {
             {items.map((b) => {
               const cancellable = b.status === 'PENDING' || b.status === 'CONFIRMED'
               return (
-                <li key={b.id} className={`panel flex flex-col gap-4 p-4 sm:flex-row ${b.id === justBooked ? 'border-road' : ''}`}>
-                  <CarImage url={b.carImageUrl} alt={b.carName} className="h-28 w-full shrink-0 rounded-md sm:w-40" />
+                <li key={b.id} className={`panel flex flex-col gap-4 p-4 sm:flex-row ${b.id === justBooked ? 'border-forest' : ''}`}>
+                  <CarImage url={b.carImageUrl} alt={b.carName} className="h-28 w-full shrink-0 rounded-sm sm:w-40" />
                   <div className="flex flex-1 flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-lg"><Link to={`/cars/${b.carId}`} className="hover:text-road">{b.carName}</Link></h2>
+                      <h2 className="text-lg"><Link to={`/cars/${b.carId}`} className="hover:text-forest">{b.carName}</Link></h2>
                       <StatusBadge status={b.status} />
                     </div>
                     <PlateBadge plate={b.plateNumber} />

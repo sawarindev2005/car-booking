@@ -55,7 +55,7 @@ export default function Login() {
         </button>
       </form>
       <p className="mt-4 text-sm text-muted">
-        ยังไม่มีบัญชี? <Link to={`/register${params.get('redirect') ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="font-medium text-road hover:underline">สมัครสมาชิก</Link>
+        ยังไม่มีบัญชี? <Link to={`/register${params.get('redirect') ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="font-medium text-forest hover:underline">สมัครสมาชิก</Link>
       </p>
     </div>
   )

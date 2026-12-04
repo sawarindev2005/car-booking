@@ -19,5 +19,5 @@ export default function SlipViewer({ paymentId }) {
 
   if (error) return <p role="alert" className="text-sm text-rose-800">{error}</p>
   if (!url) return <Loading label="กำลังโหลดสลิป..." />
-  return <img src={url} alt="สลิปโอนเงิน" className="mx-auto max-h-[70vh] w-auto rounded-md border border-line" />
+  return <img src={url} alt="สลิปโอนเงิน" className="mx-auto max-h-[70vh] w-auto rounded-sm border border-line" />
 }

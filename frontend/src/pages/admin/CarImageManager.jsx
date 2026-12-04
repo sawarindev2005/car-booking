@@ -40,15 +40,15 @@ export default function CarImageManager({ car, onChange }) {
       {error && <div className="mt-3"><Alert>{error}</Alert></div>}
 
       {car.images.length === 0 ? (
-        <p className="mt-3 rounded-md border border-dashed border-line p-4 text-center text-sm text-muted">ยังไม่มีรูป</p>
+        <p className="mt-3 rounded-sm border border-dashed border-line p-4 text-center text-sm text-muted">ยังไม่มีรูป</p>
       ) : (
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {car.images.map((img) => (
-            <li key={img.id} className={`overflow-hidden rounded-md border-2 ${img.primary ? 'border-road' : 'border-line'}`}>
+            <li key={img.id} className={`overflow-hidden rounded-sm border-2 ${img.primary ? 'border-forest' : 'border-line'}`}>
               <img src={img.imageUrl} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               <div className="flex flex-wrap items-center gap-1 p-2">
                 {img.primary ? (
-                  <span className="rounded bg-road px-2 py-0.5 text-xs font-semibold text-white">รูปหลัก</span>
+                  <span className="rounded bg-forest px-2 py-0.5 text-xs font-semibold text-white">รูปหลัก</span>
                 ) : (
                   <button type="button" className="btn-outline px-2 py-1 text-xs" disabled={!!busy}
                     onClick={() => run('primary', () => adminApi.cars.setPrimary(car.id, img.id))}>ตั้งเป็นรูปหลัก</button>

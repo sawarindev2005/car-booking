@@ -6,7 +6,7 @@ import { MONTHS_TH, formatPrice } from '../../utils/format'
 import { getErrorMessage } from '../../utils/errors'
 import { usePageTitle } from '../../utils/usePageTitle'
 
-const ROAD = '#0b6b4a'
+const ROAD = '#0f6b6b'
 const nf = new Intl.NumberFormat('th-TH')
 
 export default function Reports() {
@@ -59,10 +59,10 @@ export default function Reports() {
                 <div className="h-72" role="img" aria-label={`กราฟรายได้รายเดือนปี ${year}`}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={monthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid vertical={false} stroke="#d7ddd8" />
+                      <CartesianGrid vertical={false} stroke="#e1e8e6" />
                       <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
                       <YAxis tickFormatter={(v) => nf.format(v)} width={64} tickLine={false} axisLine={false} fontSize={12} />
-                      <Tooltip formatter={(v, _n, p) => [`${formatPrice(v)} (${p.payload.bookings} การจอง)`, 'รายได้']} cursor={{ fill: '#e3f1ea' }} />
+                      <Tooltip formatter={(v, _n, p) => [`${formatPrice(v)} (${p.payload.bookings} การจอง)`, 'รายได้']} cursor={{ fill: '#e8f5f2' }} />
                       <Bar dataKey="revenue" fill={ROAD} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -93,10 +93,10 @@ export default function Reports() {
               <div style={{ height: popular.length * 52 + 24 }} role="img" aria-label="กราฟรถยอดนิยมตามจำนวนการจอง">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={popular} layout="vertical" margin={{ top: 0, right: 24, left: 0, bottom: 0 }}>
-                    <CartesianGrid horizontal={false} stroke="#d7ddd8" />
+                    <CartesianGrid horizontal={false} stroke="#e1e8e6" />
                     <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} fontSize={12} />
                     <YAxis type="category" dataKey="carName" width={130} tickLine={false} axisLine={false} fontSize={12} />
-                    <Tooltip formatter={(v) => [`${v} ครั้ง`, 'จำนวนการจอง']} cursor={{ fill: '#e3f1ea' }} />
+                    <Tooltip formatter={(v) => [`${v} ครั้ง`, 'จำนวนการจอง']} cursor={{ fill: '#e8f5f2' }} />
                     <Bar dataKey="bookings" fill={ROAD} radius={[0, 3, 3, 0]} barSize={22} />
                   </BarChart>
                 </ResponsiveContainer>

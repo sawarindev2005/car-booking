@@ -60,7 +60,7 @@ export default function ManageUsers() {
                     <td className="p-3">{u.email}</td>
                     <td className="p-3">{u.phone || '-'}</td>
                     <td className="p-3">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${u.role === 'ADMIN' ? 'bg-road-tint text-road-dark' : 'bg-slate-100 text-slate-700'}`}>
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${u.role === 'ADMIN' ? 'bg-mist text-forest-dark' : 'bg-slate-100 text-slate-700'}`}>
                         {u.role === 'ADMIN' ? 'ผู้ดูแลระบบ' : 'ลูกค้า'}
                       </span>
                     </td>

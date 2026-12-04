@@ -6,7 +6,7 @@ export default function PlateBadge({ plate, size = 'md' }) {
   const big = size === 'lg'
   return (
     <span
-      className={`inline-flex w-fit flex-col items-center rounded-md border-2 border-ink bg-white leading-none text-ink ${big ? 'px-3 py-1.5' : 'px-2 py-1'}`}
+      className={`inline-flex w-fit shrink-0 flex-col whitespace-nowrap items-center rounded-[3px] border border-ink bg-ivory leading-none text-ink ring-1 ring-inset ring-ink/10 ${big ? 'px-3 py-1.5' : 'px-2 py-1'}`}
       aria-label={`ทะเบียน ${plate}`}
     >
       <span className={`font-display font-semibold ${big ? 'text-lg' : 'text-sm'}`}>{main}</span>

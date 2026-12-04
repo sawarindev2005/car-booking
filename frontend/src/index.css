@@ -6,37 +6,41 @@
 @import "@fontsource/ibm-plex-sans-thai/500.css";
 @import "@fontsource/ibm-plex-sans-thai/600.css";
 
-/* โทนสีจากป้ายทางหลวง (เขียว) และป้ายทะเบียน (เหลือง) */
+/* โทนสี: เขียวหม่น (forest) เป็นสีหลัก, ส้ม (brass) ใช้กับปุ่มค้นหา/ไฮไลต์, พื้นมินต์อ่อน (mist) */
 @theme {
   --font-sans: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Prompt", "IBM Plex Sans Thai", ui-sans-serif, sans-serif;
-  --color-ink: #16211c;
-  --color-paper: #f4f6f3;
-  --color-line: #d7ddd8;
-  --color-muted: #566359;
-  --color-road: #0b6b4a;
-  --color-road-dark: #084f37;
-  --color-road-tint: #e3f1ea;
-  --color-plate: #f2c230;
-  --color-plate-dark: #d9a90f;
+  --color-ink: #14202b;
+  --color-paper: #f5f7f6;
+  --color-ivory: #ffffff;
+  --color-line: #e1e8e6;
+  --color-muted: #5f6f6c;
+  --color-forest: #0f6b6b;
+  --color-forest-dark: #0a5454;
+  --color-mist: #e8f5f2;
+  --color-brass: #f5a623;
+  --color-brass-dark: #d98e0f;
+  --color-navy: #14202b;
+  --radius-sm: 0.75rem;   /* ทุก rounded-sm ในระบบ = มุมมน 12px */
 }
 
 @layer base {
   html { color-scheme: light; }
   body { @apply bg-paper text-ink font-sans antialiased; }
-  h1, h2, h3 { @apply font-display font-semibold tracking-tight; }
-  :focus-visible { outline: 3px solid var(--color-plate); outline-offset: 2px; }
+  h1, h2, h3 { @apply font-display font-semibold; line-height: 1.3; }
+  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
 }
 
 @layer components {
-  .btn, .btn-primary, .btn-accent, .btn-outline, .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply bg-road text-white hover:bg-road-dark; }
-  .btn-accent { @apply bg-plate text-ink hover:bg-plate-dark; }
-  .btn-outline { @apply border border-line bg-white text-ink hover:border-ink; }
+  .btn, .btn-primary, .btn-accent, .btn-outline, .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-forest text-white hover:bg-forest-dark; }
+  .btn-accent { @apply bg-brass text-ink hover:bg-brass-dark; }
+  .btn-outline { @apply border border-forest/40 bg-white text-forest hover:border-forest hover:bg-mist; }
   .btn-danger { @apply border border-rose-300 bg-white text-rose-800 hover:bg-rose-50; }
-  .input { @apply block w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-road; }
-  .label { @apply mb-1 block text-sm font-medium; }
-  .panel { @apply rounded-lg border border-line bg-white; }
+  .input { @apply block w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-forest; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .panel { @apply rounded-sm border border-line bg-white; }
+  .price { @apply font-display font-semibold tabular-nums; }
 }
 
 @media (prefers-reduced-motion: reduce) {

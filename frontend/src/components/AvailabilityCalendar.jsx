@@ -65,12 +65,12 @@ export default function AvailabilityCalendar({ booked, start, end, onChange }) {
           const isEnd = iso === end
           const inRange = start && end && iso > start && iso < end
           const pickable = canPick(iso)
-          let cls = 'h-10 rounded-md text-sm transition-colors '
-          if (isStart || isEnd) cls += 'bg-road font-semibold text-white '
-          else if (inRange) cls += 'bg-road-tint text-road-dark '
+          let cls = 'h-10 rounded-sm text-sm transition-colors '
+          if (isStart || isEnd) cls += 'bg-forest font-semibold text-white '
+          else if (inRange) cls += 'bg-mist text-forest-dark '
           else if (isOcc) cls += 'bg-rose-50 text-rose-800 [background-image:repeating-linear-gradient(135deg,transparent_0_4px,rgba(190,18,60,.12)_4px_6px)] '
           else if (past) cls += 'text-muted/40 '
-          else cls += 'hover:bg-road-tint '
+          else cls += 'hover:bg-mist '
           if (!pickable) cls += 'cursor-not-allowed '
           return (
             <button
@@ -89,7 +89,7 @@ export default function AvailabilityCalendar({ booked, start, end, onChange }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded-sm bg-road" />วันที่เลือก</span>
+        <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded-sm bg-forest" />วันที่เลือก</span>
         <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded-sm border border-rose-300 bg-rose-50" />ไม่ว่าง</span>
       </div>
       <p className="mt-2 text-sm text-muted" aria-live="polite">

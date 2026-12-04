@@ -71,7 +71,7 @@ export default function Booking() {
 
       <div className="panel mt-6 overflow-hidden">
         <div className="flex gap-4 border-b border-line p-4">
-          <CarImage url={car.primaryImageUrl} alt={`${car.brand} ${car.model}`} className="h-20 w-28 shrink-0 rounded-md" />
+          <CarImage url={car.primaryImageUrl} alt={`${car.brand} ${car.model}`} className="h-20 w-28 shrink-0 rounded-sm" />
           <div>
             <h2 className="text-xl">{car.brand} {car.model}</h2>
             <div className="mt-1.5"><PlateBadge plate={car.plateNumber} /></div>
@@ -93,7 +93,7 @@ export default function Booking() {
       {submitError && (
         <div className="mt-4 space-y-2">
           <Alert>{submitError}</Alert>
-          <Link to={`/cars/${car.id}`} className="text-sm font-medium text-road hover:underline">เลือกวันอื่นสำหรับรถคันนี้</Link>
+          <Link to={`/cars/${car.id}`} className="text-sm font-medium text-forest hover:underline">เลือกวันอื่นสำหรับรถคันนี้</Link>
         </div>
       )}
 

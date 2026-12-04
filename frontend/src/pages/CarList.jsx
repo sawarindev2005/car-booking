@@ -162,7 +162,7 @@ export default function CarList() {
               )}
             </>
           )}
-          {status === 'done' && <p className="mt-6 text-sm text-muted"><Link to="/" className="text-road hover:underline">กลับหน้าแรก</Link></p>}
+          {status === 'done' && <p className="mt-6 text-sm text-muted"><Link to="/" className="text-forest hover:underline">กลับหน้าแรก</Link></p>}
         </section>
       </div>
     </div>
