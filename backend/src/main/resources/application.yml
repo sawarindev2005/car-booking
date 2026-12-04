@@ -1,0 +1,39 @@
+# ค่าทั้งหมดอ่านจาก environment variable (ตั้งใน .env / docker-compose) — ไม่ hardcode secret
+spring:
+  application:
+    name: carbooking
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:carbooking}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:carbooking}
+    password: ${DB_PASSWORD}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}   # MailHog (dev)
+  jackson:
+    deserialization:
+      accept-float-as-int: false   # ไม่ปัดทศนิยมเป็นจำนวนเต็มเงียบ ๆ (เช่น rating 3.5)
+  jpa:
+    hibernate:
+      ddl-auto: validate   # ให้ Flyway สร้างตาราง ส่วน Hibernate แค่ตรวจว่า entity ตรงกับ schema
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 25MB
+
+server:
+  port: 8080
+
+app:
+  upload:
+    dir: ${UPLOAD_DIR:./uploads}
+  mail:
+    from: ${MAIL_FROM:no-reply@carbooking.local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  jwt:
+    secret: ${JWT_SECRET}                       # ต้องยาวอย่างน้อย 32 ตัวอักษร
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
