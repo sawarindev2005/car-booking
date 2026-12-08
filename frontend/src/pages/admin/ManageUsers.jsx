@@ -41,7 +41,7 @@ export default function ManageUsers() {
       {state === 'done' && data.content.length > 0 && (
         <>
           <p className="mb-2 text-sm text-muted">ทั้งหมด {data.totalElements} คน</p>
-          <div className="panel overflow-x-auto">
+          <div className="panel relative overflow-x-auto">
             <table className="w-full min-w-[36rem] text-left text-sm">
               <caption className="sr-only">รายชื่อผู้ใช้</caption>
               <thead className="border-b border-line bg-paper text-muted">

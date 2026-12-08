@@ -115,7 +115,7 @@ export default function ManageBookings() {
         )}
         {state === 'done' && data.content.length > 0 && (
           <>
-            <div className="panel overflow-x-auto">
+            <div className="panel relative overflow-x-auto">
               <table className="w-full min-w-[56rem] text-left text-sm">
                 <caption className="sr-only">รายการการจอง</caption>
                 <thead className="border-b border-line bg-paper text-muted">

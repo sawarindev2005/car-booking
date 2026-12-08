@@ -18,6 +18,17 @@ docker compose up --build
 
 ตารางและข้อมูลตัวอย่างสร้างอัตโนมัติด้วย Flyway ตอน backend เริ่มทำงาน
 
+### รูปรถตัวอย่าง
+
+รูปรถ 9 คันอยู่ที่ `seed-images/cars/` (จาก Wikimedia Commons ใบอนุญาต CC0/CC BY — เครดิตดูที่หน้า `/credits` ในเว็บ)
+หลังรันระบบครั้งแรก (หรือหลัง `docker compose down -v`) ให้อัปโหลดเข้าระบบด้วย:
+
+```powershell
+./scripts/seed-images.ps1
+```
+
+รันซ้ำได้ ข้ามรถที่มีรูปอยู่แล้ว (ถ้าเปลี่ยนรหัสแอดมินแล้วให้ส่ง `-Password 'รหัสใหม่'`)
+
 ### บัญชีตัวอย่าง (เฉพาะ dev — ต้องเปลี่ยนก่อนใช้งานจริง)
 
 | บทบาท | อีเมล | รหัสผ่าน |
@@ -77,7 +88,7 @@ cd backend
 - รายงาน: `GET /api/admin/reports/revenue?year=`, `GET /api/admin/reports/popular-cars?limit=`
 - ผู้ใช้: `GET /api/admin/users?keyword=`
 
-ข้อผิดพลาดทุกกรณีตอบเป็น JSON รูปแบบเดียวกัน (`status`, `message`, `errors`, ...)
+ข้อผิดพลาดทุกกรณีตอบเป็น JSON รูปแบบเดียวกัน (`timestamp`, `status`, `error`, `message`, `path` และ `fieldErrors` เฉพาะกรณีข้อมูลที่ส่งมาไม่ผ่านการตรวจ)
 
 ## หมายเหตุ
 

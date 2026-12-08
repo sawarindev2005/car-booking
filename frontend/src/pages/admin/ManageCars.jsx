@@ -80,7 +80,7 @@ export default function ManageCars() {
       )}
       {state === 'done' && data.content.length > 0 && (
         <>
-          <div className="panel overflow-x-auto">
+          <div className="panel relative overflow-x-auto">
             <table className="w-full min-w-[44rem] text-left text-sm">
               <caption className="sr-only">รายการรถ</caption>
               <thead className="border-b border-line bg-paper text-muted">
