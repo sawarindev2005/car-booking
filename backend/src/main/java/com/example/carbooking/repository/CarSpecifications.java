@@ -52,4 +52,63 @@ public final class CarSpecifications {
             return cb.not(cb.exists(sq));
         };
     }
+
+    /**
+     * รถว่างในวัน day: ไม่ได้ซ่อม และไม่มี booking ที่ครอบวันนั้น (start_date <= day < end_date)
+     * วันคืนรถถือว่าว่าง เพราะรับจองต่อในวันเดียวกันได้ (ตรงกับกติกา countOverlapping)
+     */
+    public static Specification<Car> freeOn(LocalDate day) {
+        return (root, query, cb) -> {
+            Subquery<Long> sq = query.subquery(Long.class);
+            Root<Booking> b = sq.from(Booking.class);
+            sq.select(b.get("id")).where(
+                    cb.equal(b.get("car").get("id"), root.get("id")),
+                    b.get("status").in(BookingStatus.BLOCKING),
+                    cb.lessThanOrEqualTo(b.get("startDate"), day),
+                    cb.greaterThan(b.get("endDate"), day));
+            return cb.and(cb.notEqual(root.get("status"), CarStatus.MAINTENANCE), cb.not(cb.exists(sq)));
+        };
+    }
+
+    /** รถที่มีการจองในช่วง [from, to] และไม่ได้ซ่อมบำรุง */
+    public static Specification<Car> bookedBetween(LocalDate from, LocalDate to) {
+        return (root, query, cb) -> {
+            Subquery<Long> sq = query.subquery(Long.class);
+            Root<Booking> b = sq.from(Booking.class);
+            sq.select(b.get("id")).where(
+                    cb.equal(b.get("car").get("id"), root.get("id")),
+                    b.get("status").in(BookingStatus.BLOCKING),
+                    cb.lessThanOrEqualTo(b.get("startDate"), to),
+                    cb.greaterThanOrEqualTo(b.get("endDate"), from));
+            return cb.and(cb.notEqual(root.get("status"), CarStatus.MAINTENANCE), cb.exists(sq));
+        };
+    }
+
+    /** รถที่ไม่ได้ซ่อมและไม่มีการจองเลยในช่วง [from, to] (ไม่มีคนจอง) */
+    public static Specification<Car> idleBetween(LocalDate from, LocalDate to) {
+        return (root, query, cb) -> {
+            Subquery<Long> sq = query.subquery(Long.class);
+            Root<Booking> b = sq.from(Booking.class);
+            sq.select(b.get("id")).where(
+                    cb.equal(b.get("car").get("id"), root.get("id")),
+                    b.get("status").in(BookingStatus.BLOCKING),
+                    cb.lessThanOrEqualTo(b.get("startDate"), to),
+                    cb.greaterThanOrEqualTo(b.get("endDate"), from));
+            return cb.and(cb.notEqual(root.get("status"), CarStatus.MAINTENANCE), cb.not(cb.exists(sq)));
+        };
+    }
+
+    /** รถที่ "มีงาน" ในช่วง [from, to] = มี booking (PENDING/CONFIRMED/ACTIVE) ทับช่วงนั้น หรืออยู่ระหว่างซ่อมบำรุง */
+    public static Specification<Car> busyBetween(LocalDate from, LocalDate to) {
+        return (root, query, cb) -> {
+            Subquery<Long> sq = query.subquery(Long.class);
+            Root<Booking> b = sq.from(Booking.class);
+            sq.select(b.get("id")).where(
+                    cb.equal(b.get("car").get("id"), root.get("id")),
+                    b.get("status").in(BookingStatus.BLOCKING),
+                    cb.lessThanOrEqualTo(b.get("startDate"), to),
+                    cb.greaterThanOrEqualTo(b.get("endDate"), from));
+            return cb.or(cb.exists(sq), cb.equal(root.get("status"), CarStatus.MAINTENANCE));
+        };
+    }
 }

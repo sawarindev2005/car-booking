@@ -2,6 +2,8 @@ import api from './client'
 
 // ---------- ฝั่ง admin ----------
 export const adminApi = {
+  fleet: (params) => api.get('/admin/fleet', { params }).then((r) => r.data),
+  fleetSummary: (params) => api.get('/admin/fleet/summary', { params }).then((r) => r.data),
   dashboard: () => api.get('/admin/dashboard').then((r) => r.data),
 
   cars: {
@@ -21,6 +23,8 @@ export const adminApi = {
 
   bookings: {
     list: (params) => api.get('/admin/bookings', { params }).then((r) => r.data),
+    counts: (params) => api.get('/admin/bookings/counts', { params }).then((r) => r.data),
+    get: (id) => api.get(`/admin/bookings/${id}`).then((r) => r.data),
     setStatus: (id, status) => api.patch(`/admin/bookings/${id}/status`, { status }).then((r) => r.data),
   },
 

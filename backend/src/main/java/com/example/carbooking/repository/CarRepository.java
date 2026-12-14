@@ -18,4 +18,8 @@ public interface CarRepository extends JpaRepository<Car, Long>, JpaSpecificatio
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Car c where c.id = :id")
     Optional<Car> findByIdForUpdate(@Param("id") Long id);
+
+    /** จำนวนรถที่ยังไม่มีรูป (แสดงใน "รถที่ควรดู" บนภาพรวม) */
+    @Query("select count(c) from Car c where c.images is empty")
+    long countWithoutImages();
 }

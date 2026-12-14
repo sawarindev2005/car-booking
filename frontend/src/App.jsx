@@ -6,6 +6,7 @@ import AdminRoute from './components/AdminRoute'
 import { Loading } from './components/States'
 import AdminLayout from './pages/admin/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
+import FleetTimeline from './pages/admin/FleetTimeline'
 import ManageCars from './pages/admin/ManageCars'
 import ManageBookings from './pages/admin/ManageBookings'
 import ManageUsers from './pages/admin/ManageUsers'
@@ -44,6 +45,7 @@ export default function App() {
         <Route element={<AdminRoute />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="fleet" element={<FleetTimeline />} />
             <Route path="cars" element={<ManageCars />} />
             <Route path="bookings" element={<ManageBookings />} />
             <Route path="users" element={<ManageUsers />} />

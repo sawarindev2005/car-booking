@@ -6,7 +6,10 @@ import com.example.carbooking.exception.*;
 import com.example.carbooking.repository.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import com.example.carbooking.repository.BookingSpecifications.SlipFilter;
+import com.example.carbooking.repository.BookingSpecifications.Task;
 import java.time.temporal.ChronoUnit;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -15,6 +18,9 @@ import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import static com.example.carbooking.repository.BookingSpecifications.carType;
+import static com.example.carbooking.repository.BookingSpecifications.startBetween;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,14 +97,57 @@ public class BookingService {
 
     // ---------- ฝั่ง admin ----------
 
+    /** ตัวกรองร่วมของหน้าการจอง (ใช้ทั้งรายการและตัวเลขบนแท็บ) */
+    public record AdminFilter(String keyword, CarType type, SlipFilter slip, LocalDate pickupFrom, LocalDate pickupTo) {
+        Specification<Booking> spec() {
+            Specification<Booking> s = BookingSpecifications.all();
+            if (keyword != null && !keyword.isBlank()) s = s.and(BookingSpecifications.keyword(keyword));
+            if (type != null) s = s.and(carType(type));
+            if (slip != null) s = s.and(BookingSpecifications.slip(slip));
+            if (pickupFrom != null || pickupTo != null) s = s.and(startBetween(pickupFrom, pickupTo));
+            return s;
+        }
+    }
+
+    /** sort: "startDate" = วันรับใกล้สุดก่อน, "-startDate" = ไกลสุดก่อน, "endDate" = กำหนดคืนใกล้สุดก่อน, อื่น ๆ = สร้างล่าสุดก่อน */
     @Transactional(readOnly = true)
-    public PageResponse<BookingResponse> adminList(BookingStatus status, int page, int size) {
-        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
-                Sort.by("createdAt").descending().and(Sort.by("id").descending()));
-        var result = status == null ? bookingRepository.findAllBy(pageable)
-                : bookingRepository.findByStatus(status, pageable);
+    public PageResponse<BookingResponse> adminSearch(BookingStatus status, Task task, AdminFilter filter,
+                                                     String sort, int page, int size) {
+        Specification<Booking> spec = filter.spec();
+        if (status != null) spec = spec.and(BookingSpecifications.hasStatus(status));
+        if (task != null) spec = spec.and(BookingSpecifications.task(task, LocalDate.now()));
+        Sort order = switch (sort == null ? "" : sort) {
+            case "startDate" -> Sort.by("startDate").and(Sort.by("id"));
+            case "-startDate" -> Sort.by("startDate").descending().and(Sort.by("id").descending());
+            case "endDate" -> Sort.by("endDate").and(Sort.by("id"));
+            default -> Sort.by("createdAt").descending().and(Sort.by("id").descending());
+        };
+        var result = bookingRepository.findAll(spec,
+                PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100), order));
         return new PageResponse<>(toResponses(result.getContent()), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());
+    }
+
+    /** ตัวเลขบนแท็บของหน้าการจอง ตามตัวกรองเดียวกับรายการ */
+    @Transactional(readOnly = true)
+    public BookingCountsResponse adminCounts(AdminFilter filter) {
+        Specification<Booking> base = filter.spec();
+        LocalDate today = LocalDate.now();
+        Map<BookingStatus, Long> byStatus = new EnumMap<>(BookingStatus.class);
+        for (BookingStatus s : BookingStatus.values()) {
+            byStatus.put(s, bookingRepository.count(base.and(BookingSpecifications.hasStatus(s))));
+        }
+        return new BookingCountsResponse(
+                byStatus.values().stream().mapToLong(Long::longValue).sum(), byStatus,
+                bookingRepository.count(base.and(BookingSpecifications.task(Task.NEEDS_ACTION, today))),
+                bookingRepository.count(base.and(BookingSpecifications.task(Task.SLIP, today))),
+                bookingRepository.count(base.and(BookingSpecifications.task(Task.PICKUP, today))),
+                bookingRepository.count(base.and(BookingSpecifications.task(Task.RETURN, today))));
+    }
+
+    @Transactional(readOnly = true)
+    public BookingResponse adminGet(Long id) {
+        return toResponse(bookingRepository.findById(id).orElseThrow(() -> new NotFoundException("ไม่พบการจอง")));
     }
 
     @Transactional
