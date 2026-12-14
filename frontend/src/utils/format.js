@@ -25,8 +25,8 @@ export const TRANSMISSIONS = { AUTO: 'เกียร์ออโต้', MANUAL
 export const FUELS = { GASOLINE: 'เบนซิน', DIESEL: 'ดีเซล', HYBRID: 'ไฮบริด', EV: 'ไฟฟ้า' }
 export const BOOKING_STATUS = {
   PENDING: { label: 'รอยืนยัน', cls: 'bg-amber-100 text-amber-900' },
-  CONFIRMED: { label: 'ยืนยันแล้ว', cls: 'bg-emerald-100 text-emerald-900' },
-  ACTIVE: { label: 'กำลังใช้งาน', cls: 'bg-sky-100 text-sky-900' },
+  CONFIRMED: { label: 'ยืนยันแล้ว', cls: 'bg-blue-100 text-blue-900' },
+  ACTIVE: { label: 'กำลังใช้งาน', cls: 'bg-mist text-forest-dark' },
   COMPLETED: { label: 'คืนรถแล้ว', cls: 'bg-slate-200 text-slate-800' },
   CANCELLED: { label: 'ยกเลิก', cls: 'bg-rose-100 text-rose-900' },
 }

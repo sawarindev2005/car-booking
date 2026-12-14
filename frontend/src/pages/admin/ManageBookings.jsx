@@ -10,6 +10,8 @@ import { Alert, EmptyState, ErrorState, Loading } from '../../components/States'
 import { BOOKING_STATUS, PAYMENT_STATUS, formatDate, formatPrice } from '../../utils/format'
 import { getErrorMessage } from '../../utils/errors'
 import { usePageTitle } from '../../utils/usePageTitle'
+import BookingBoard from './BookingBoard'
+import { loadOpenBookings } from './openBookings'
 import SlipReviewModal from './SlipReviewModal'
 
 // ปุ่มเปลี่ยนสถานะที่ทำได้ในแต่ละสถานะ (ตรงกับ flow ใน backend: ห้ามข้ามขั้น)
@@ -23,9 +25,12 @@ export default function ManageBookings() {
   usePageTitle('จัดการการจอง | ผู้ดูแลระบบ')
   const [params, setParams] = useSearchParams()
   const statusFilter = params.get('status') || ''
+  // บอร์ดเป็นค่าเริ่มต้น ถ้ากรองสถานะ (เช่น ลิงก์จากหน้าอื่น) ให้เปิดเป็นตาราง
+  const view = params.get('view') || (statusFilter ? 'table' : 'board')
   const [page, setPage] = useState(0)
 
   const [data, setData] = useState(null)
+  const [board, setBoard] = useState(null)
   const [waiting, setWaiting] = useState([])
   const [state, setState] = useState('loading')
   const [error, setError] = useState('')
@@ -39,14 +44,18 @@ export default function ManageBookings() {
   useEffect(() => {
     let ignore = false
     setState('loading')
-    Promise.all([
-      adminApi.bookings.list({ ...(statusFilter && { status: statusFilter }), page, size: 10 }),
-      adminApi.payments.list({ status: 'WAITING', size: 20 }),
-    ])
-      .then(([b, p]) => { if (!ignore) { setData(b); setWaiting(p.content); setState('done') } })
+    const load = view === 'board'
+      ? Promise.all([loadOpenBookings(), adminApi.bookings.list({ status: 'COMPLETED', size: 3 })])
+        .then(([open, completed]) => { if (!ignore) setBoard({ open, completed }) })
+      : Promise.all([
+        adminApi.bookings.list({ ...(statusFilter && { status: statusFilter }), page, size: 10 }),
+        adminApi.payments.list({ status: 'WAITING', size: 20 }),
+      ]).then(([b, p]) => { if (!ignore) { setData(b); setWaiting(p.content) } })
+    load
+      .then(() => { if (!ignore) setState('done') })
       .catch((e) => { if (!ignore) { setError(getErrorMessage(e)); setState('error') } })
     return () => { ignore = true }
-  }, [statusFilter, page, reload])
+  }, [view, statusFilter, page, reload])
 
   const refresh = () => setReload((n) => n + 1)
 
@@ -67,16 +76,44 @@ export default function ManageBookings() {
 
   const setFilter = (v) => {
     setPage(0)
-    setParams(v ? { status: v } : {})
+    setParams(v ? { view: 'table', status: v } : { view: 'table' })
   }
+  const setView = (v) => {
+    if (v === view) return
+    setState('loading')   // กันไม่ให้มุมมองใหม่ render ด้วยข้อมูลของอีกมุมมอง
+    setPage(0)
+    setParams({ view: v })
+  }
+  const openSlip = (b) => setSlip({ paymentId: b.paymentId, status: b.paymentStatus, amount: b.totalPrice, subtitle: `การจอง #${b.id} · ${b.userName}` })
+  const viewBtn = (v, label) => (
+    <button type="button" aria-pressed={view === v} onClick={() => setView(v)}
+      className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${view === v ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>
+      {label}
+    </button>
+  )
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-3xl">การจอง</h2>
+        <div role="group" aria-label="มุมมอง" className="flex rounded-full bg-paper p-1">
+          {viewBtn('board', 'บอร์ด')}
+          {viewBtn('table', 'ตาราง')}
+        </div>
+      </div>
+
       {actionError && <Alert>{actionError}</Alert>}
 
-      {waiting.length > 0 && (
+      {view === 'board' && state === 'loading' && <Loading />}
+      {view === 'board' && state === 'error' && <ErrorState message={error} onRetry={refresh} />}
+      {view === 'board' && state === 'done' && board && (
+        <BookingBoard open={board.open} completed={board.completed} busyId={busyId}
+          onSlip={openSlip} onChange={change} onCancel={setCancelTarget} />
+      )}
+
+      {view === 'table' && waiting.length > 0 && (
         <section id="slips" aria-labelledby="waiting-title" className="rounded-sm border-2 border-brass-dark bg-brass/10 p-4">
-          <h2 id="waiting-title" className="text-lg">สลิปรอตรวจสอบ ({waiting.length})</h2>
+          <h3 id="waiting-title" className="text-lg">สลิปรอตรวจสอบ ({waiting.length})</h3>
           <ul className="mt-3 divide-y divide-brass-dark/30">
             {waiting.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
@@ -94,9 +131,9 @@ export default function ManageBookings() {
         </section>
       )}
 
-      <section aria-labelledby="bookings-title">
+      {view === 'table' && <section aria-labelledby="bookings-title">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="bookings-title" className="text-xl">การจองทั้งหมด</h2>
+          <h3 id="bookings-title" className="text-xl">การจองทั้งหมด</h3>
           <div>
             <label htmlFor="status" className="label">กรองตามสถานะ</label>
             <select id="status" className="input" value={statusFilter} onChange={(e) => setFilter(e.target.value)}>
@@ -108,12 +145,12 @@ export default function ManageBookings() {
 
         {state === 'loading' && <Loading />}
         {state === 'error' && <ErrorState message={error} onRetry={refresh} />}
-        {state === 'done' && data.content.length === 0 && (
+        {state === 'done' && data && data.content.length === 0 && (
           <EmptyState title="ไม่มีการจองตามเงื่อนไขนี้" hint={statusFilter ? 'ลองดูสถานะอื่น' : 'เมื่อมีลูกค้าจองรถ รายการจะแสดงที่นี่'}>
             {statusFilter && <button type="button" className="btn-primary" onClick={() => setFilter('')}>ดูทุกสถานะ</button>}
           </EmptyState>
         )}
-        {state === 'done' && data.content.length > 0 && (
+        {state === 'done' && data && data.content.length > 0 && (
           <>
             <div className="panel relative overflow-x-auto">
               <table className="w-full min-w-[56rem] text-left text-sm">
@@ -144,7 +181,7 @@ export default function ManageBookings() {
                           <div className="flex flex-col items-start gap-1.5">
                             <Badge map={PAYMENT_STATUS} value={b.paymentStatus} />
                             <button type="button" className="text-xs font-medium text-forest hover:underline"
-                              onClick={() => setSlip({ paymentId: b.paymentId, status: b.paymentStatus, amount: b.totalPrice, subtitle: `การจอง #${b.id} · ${b.userName}` })}>
+                              onClick={() => openSlip(b)}>
                               ดูสลิป
                             </button>
                           </div>
@@ -168,7 +205,7 @@ export default function ManageBookings() {
             <Pagination page={data.page} totalPages={data.totalPages} onPage={setPage} />
           </>
         )}
-      </section>
+      </section>}
 
       {cancelTarget && (
         <Modal title="ยกเลิกการจองนี้?" onClose={() => setCancelTarget(null)}>
