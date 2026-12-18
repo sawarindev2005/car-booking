@@ -24,13 +24,15 @@ public class CarService {
     private final BookingRepository bookingRepository;
     private final ReviewRepository reviewRepository;
     private final FileStorageService storage;
+    private final BookingPolicy policy;
 
     public CarService(CarRepository carRepository, BookingRepository bookingRepository,
-                      ReviewRepository reviewRepository, FileStorageService storage) {
+                      ReviewRepository reviewRepository, FileStorageService storage, BookingPolicy policy) {
         this.carRepository = carRepository;
         this.bookingRepository = bookingRepository;
         this.reviewRepository = reviewRepository;
         this.storage = storage;
+        this.policy = policy;
     }
 
     // ---------- ฝั่งลูกค้า ----------
@@ -49,8 +51,7 @@ public class CarService {
             if (startDate == null || endDate == null) {
                 throw new BadRequestException("ต้องระบุทั้งวันรับรถและวันคืนรถ");
             }
-            if (startDate.isBefore(LocalDate.now())) throw new BadRequestException("วันรับรถต้องไม่น้อยกว่าวันนี้");
-            if (!endDate.isAfter(startDate)) throw new BadRequestException("วันคืนรถต้องหลังวันรับรถ");
+            policy.validateDates(startDate, endDate);   // กติกาเดียวกับตอนจองจริง
             spec = spec.and(availableBetween(startDate, endDate));
         }
         return toPage(carRepository.findAll(spec, pageable(page, size, sort)));
@@ -65,7 +66,7 @@ public class CarService {
     @Transactional(readOnly = true)
     public List<BookedRangeResponse> availability(Long id) {
         findOrThrow(id);
-        return bookingRepository.findUpcomingByCar(id, BookingStatus.BLOCKING, LocalDate.now()).stream()
+        return bookingRepository.findUpcomingByCar(id, BookingStatus.BLOCKING, policy.today()).stream()
                 .map(b -> new BookedRangeResponse(b.getStartDate(), b.getEndDate())).toList();
     }
 
@@ -81,7 +82,7 @@ public class CarService {
 
     @Transactional
     public CarResponse create(CarRequest req) {
-        if (carRepository.existsByPlateNumber(req.plateNumber())) {
+        if (carRepository.existsByPlateNumber(req.plateNumber().trim())) {   // เช็กด้วยค่าเดียวกับที่จะบันทึก (trim แล้ว)
             throw new ConflictException("ทะเบียนรถนี้มีอยู่ในระบบแล้ว");
         }
         Car car = new Car();
@@ -92,7 +93,7 @@ public class CarService {
     @Transactional
     public CarResponse update(Long id, CarRequest req) {
         Car car = findOrThrow(id);
-        if (carRepository.existsByPlateNumberAndIdNot(req.plateNumber(), id)) {
+        if (carRepository.existsByPlateNumberAndIdNot(req.plateNumber().trim(), id)) {
             throw new ConflictException("ทะเบียนรถนี้มีอยู่ในระบบแล้ว");
         }
         apply(car, req);

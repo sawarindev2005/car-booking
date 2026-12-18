@@ -33,6 +33,10 @@ public class Booking {
     @Column(nullable = false, length = 15)
     private BookingStatus status = BookingStatus.PENDING;
 
+    // optimistic locking: Hibernate เพิ่มเลขนี้ทุกครั้งที่ UPDATE และใส่ "WHERE version = ?" ถ้าแถวถูกคนอื่นแก้ไปก่อนจะได้ 409
+    @Version
+    private long version;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -53,4 +57,5 @@ public class Booking {
     public BookingStatus getStatus() { return status; }
     public void setStatus(BookingStatus status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public long getVersion() { return version; }
 }

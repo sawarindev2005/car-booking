@@ -15,6 +15,12 @@ export const addDays = (iso, n) => {
 }
 export const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000)
 
+// กติกาวันจอง — ต้องตรงกับ app.booking.* ของ backend (backend ตรวจซ้ำเสมอ ส่วนนี้แค่ไม่ให้เลือกวันที่จะโดนปฏิเสธ)
+export const MAX_RENTAL_DAYS = 30
+export const MAX_ADVANCE_DAYS = 365
+export const lastStartISO = () => addDays(todayISO(), MAX_ADVANCE_DAYS)
+export const lastEndISO = (start) => addDays(start, MAX_RENTAL_DAYS)
+
 // แสดงเป็นปี พ.ศ. แบบไทย เช่น 10 ธ.ค. 2569
 export const formatDate = (iso) =>
   iso ? parseISO(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'

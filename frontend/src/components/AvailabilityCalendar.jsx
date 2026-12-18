@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addDays, formatDate, parseISO, todayISO, toISO } from '../utils/format'
+import { addDays, formatDate, lastEndISO, lastStartISO, MAX_RENTAL_DAYS, parseISO, todayISO, toISO } from '../utils/format'
 
 const WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 
@@ -22,10 +22,13 @@ export default function AvailabilityCalendar({ booked, start, end, onChange }) {
   }
   const selectingEnd = !!start && !end
 
+  const lastStart = lastStartISO()
   const canPick = (iso) => {
     if (iso < today) return false
-    if (!selectingEnd) return !occupied(iso)          // เลือกวันรับรถใหม่
-    if (iso <= start) return !occupied(iso)            // คลิกวันก่อนหน้า = เริ่มเลือกใหม่
+    if (!selectingEnd || iso <= start) {               // เลือกวันรับรถ (หรือคลิกวันก่อนหน้า = เริ่มเลือกใหม่)
+      return iso <= lastStart && !occupied(iso)
+    }
+    if (iso > lastEndISO(start)) return false          // เช่าได้ไม่เกิน MAX_RENTAL_DAYS วัน
     return rangeFree(start, iso)                       // เลือกวันคืนรถ: ช่วงต้องว่างตลอด
   }
 
@@ -93,7 +96,7 @@ export default function AvailabilityCalendar({ booked, start, end, onChange }) {
         <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded-sm border border-rose-300 bg-rose-50" />ไม่ว่าง</span>
       </div>
       <p className="mt-2 text-sm text-muted" aria-live="polite">
-        {!start ? 'เลือกวันรับรถ' : !end ? 'เลือกวันคืนรถ' : 'เลือกวันใหม่ได้โดยคลิกที่ปฏิทิน'}
+        {!start ? 'เลือกวันรับรถ' : !end ? `เลือกวันคืนรถ (เช่าได้ไม่เกิน ${MAX_RENTAL_DAYS} วัน)` : 'เลือกวันใหม่ได้โดยคลิกที่ปฏิทิน'}
       </p>
     </div>
   )

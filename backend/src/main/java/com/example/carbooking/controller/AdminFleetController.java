@@ -5,6 +5,7 @@ import com.example.carbooking.dto.FleetSummaryResponse;
 import com.example.carbooking.entity.CarType;
 import com.example.carbooking.service.FleetService;
 import com.example.carbooking.service.FleetService.FleetState;
+import java.time.Clock;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,9 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin/fleet")
 public class AdminFleetController {
     private final FleetService fleetService;
+    private final Clock clock;
 
-    public AdminFleetController(FleetService fleetService) {
+    public AdminFleetController(FleetService fleetService, Clock clock) {
         this.fleetService = fleetService;
+        this.clock = clock;
     }
 
     /**
@@ -35,7 +38,7 @@ public class AdminFleetController {
                                @RequestParam(required = false) FleetState state,
                                @RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "15") int size) {
-        return fleetService.fleet(from != null ? from : LocalDate.now(), days, keyword, type, onlyBusy, state, page, size);
+        return fleetService.fleet(from != null ? from : LocalDate.now(clock), days, keyword, type, onlyBusy, state, page, size);
     }
 
     /** จำนวนรถแยกประเภท + รถว่างรายวัน (ใช้กับชิปตัวกรองและแถว "ว่างรวม") */
@@ -43,6 +46,6 @@ public class AdminFleetController {
     public FleetSummaryResponse summary(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                         @RequestParam(defaultValue = "14") int days,
                                         @RequestParam(required = false) String keyword) {
-        return fleetService.summary(from != null ? from : LocalDate.now(), days, keyword);
+        return fleetService.summary(from != null ? from : LocalDate.now(clock), days, keyword);
     }
 }
