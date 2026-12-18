@@ -18,7 +18,8 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
-    locations: classpath:db/migration
+    # db/migration = schema (ทุก environment), db/seed = บัญชี/รถตัวอย่างสำหรับเดโม (ปิดใน profile prod ด้านล่าง)
+    locations: classpath:db/migration,classpath:db/seed
   servlet:
     multipart:
       max-file-size: 5MB
@@ -37,3 +38,19 @@ app:
   jwt:
     secret: ${JWT_SECRET}                       # ต้องยาวอย่างน้อย 32 ตัวอักษร
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  # โซนเวลาที่ใช้ตัดสินว่า "วันนี้" คือวันไหน (ร้านอยู่ไทย ไม่ขึ้นกับโซนเวลาของเครื่อง/คอนเทนเนอร์)
+  timezone: ${APP_TIMEZONE:Asia/Bangkok}
+  booking:
+    max-rental-days: ${BOOKING_MAX_RENTAL_DAYS:30}     # เช่าได้นานสุดกี่วันต่อการจอง
+    max-advance-days: ${BOOKING_MAX_ADVANCE_DAYS:365}  # จองล่วงหน้าได้ไกลสุดกี่วัน
+
+---
+# production: SPRING_PROFILES_ACTIVE=prod — ไม่สร้างบัญชีตัวอย่าง (รวมถึงแอดมินรหัสที่อยู่ใน README)
+spring:
+  config:
+    activate:
+      on-profile: prod
+  flyway:
+    locations: classpath:db/migration
+    # ฐานข้อมูลเดิมที่เคยรัน seed ไปแล้ว ไม่ต้องล้มเพราะหาไฟล์ seed ไม่เจอ
+    ignore-migration-patterns: "*:missing"

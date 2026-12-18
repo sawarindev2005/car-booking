@@ -32,16 +32,19 @@ public class BookingService {
     private final PaymentRepository paymentRepository;
     private final ReviewRepository reviewRepository;
     private final ApplicationEventPublisher events;
+    private final BookingPolicy policy;
 
     public BookingService(BookingRepository bookingRepository, CarRepository carRepository,
                           UserRepository userRepository, PaymentRepository paymentRepository,
-                          ReviewRepository reviewRepository, ApplicationEventPublisher events) {
+                          ReviewRepository reviewRepository, ApplicationEventPublisher events,
+                          BookingPolicy policy) {
         this.bookingRepository = bookingRepository;
         this.carRepository = carRepository;
         this.userRepository = userRepository;
         this.paymentRepository = paymentRepository;
         this.reviewRepository = reviewRepository;
         this.events = events;
+        this.policy = policy;
     }
 
     /**
@@ -51,7 +54,7 @@ public class BookingService {
      */
     @Transactional
     public BookingResponse create(Long userId, BookingRequest req) {
-        validateDates(req.startDate(), req.endDate());
+        policy.validateDates(req.startDate(), req.endDate());
 
         Car car = carRepository.findByIdForUpdate(req.carId())
                 .orElseThrow(() -> new NotFoundException("ไม่พบรถที่ระบุ"));
@@ -115,7 +118,7 @@ public class BookingService {
                                                      String sort, int page, int size) {
         Specification<Booking> spec = filter.spec();
         if (status != null) spec = spec.and(BookingSpecifications.hasStatus(status));
-        if (task != null) spec = spec.and(BookingSpecifications.task(task, LocalDate.now()));
+        if (task != null) spec = spec.and(BookingSpecifications.task(task, policy.today()));
         Sort order = switch (sort == null ? "" : sort) {
             case "startDate" -> Sort.by("startDate").and(Sort.by("id"));
             case "-startDate" -> Sort.by("startDate").descending().and(Sort.by("id").descending());
@@ -132,7 +135,7 @@ public class BookingService {
     @Transactional(readOnly = true)
     public BookingCountsResponse adminCounts(AdminFilter filter) {
         Specification<Booking> base = filter.spec();
-        LocalDate today = LocalDate.now();
+        LocalDate today = policy.today();
         Map<BookingStatus, Long> byStatus = new EnumMap<>(BookingStatus.class);
         for (BookingStatus s : BookingStatus.values()) {
             byStatus.put(s, bookingRepository.count(base.and(BookingSpecifications.hasStatus(s))));
@@ -197,11 +200,6 @@ public class BookingService {
         return bookings.stream()
                 .map(b -> BookingResponse.from(b, latestPayment.get(b.getId()), reviewed.contains(b.getId())))
                 .toList();
-    }
-
-    public static void validateDates(LocalDate start, LocalDate end) {
-        if (start.isBefore(LocalDate.now())) throw new BadRequestException("วันรับรถต้องไม่น้อยกว่าวันนี้");
-        if (!end.isAfter(start)) throw new BadRequestException("วันคืนรถต้องหลังวันรับรถ");
     }
 
     /** จำนวนวัน = วันคืน - วันรับ (เช่น 10→12 = 2 วัน) × ราคาต่อวัน */

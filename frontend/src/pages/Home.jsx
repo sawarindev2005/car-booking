@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { carsApi } from '../api/cars'
 import CarCard from '../components/CarCard'
 import { Alert, EmptyState, ErrorState, Loading } from '../components/States'
-import { CAR_TYPES, addDays, daysBetween, todayISO } from '../utils/format'
+import { CAR_TYPES, addDays, daysBetween, lastEndISO, lastStartISO, todayISO } from '../utils/format'
 import { getErrorMessage } from '../utils/errors'
 import { usePageTitle } from '../utils/usePageTitle'
 
@@ -30,7 +30,7 @@ export default function Home() {
 
   const onStartChange = (v) => {
     setStart(v)
-    if (v && end <= v) setEnd(addDays(v, 1))   // ให้วันคืนตามหลังวันรับเสมอ
+    if (v && (end <= v || end > lastEndISO(v))) setEnd(addDays(v, 1))   // ให้วันคืนตามหลังวันรับ และไม่เกินจำนวนวันเช่าสูงสุด
   }
 
   const search = (e) => {
@@ -62,12 +62,12 @@ export default function Home() {
             <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <div>
                 <label htmlFor="start" className="label">วันรับรถ</label>
-                <input id="start" type="date" className="input" min={todayISO()} value={start}
+                <input id="start" type="date" className="input" min={todayISO()} max={lastStartISO()} value={start}
                   onChange={(e) => onStartChange(e.target.value)} required />
               </div>
               <div>
                 <label htmlFor="end" className="label">วันคืนรถ</label>
-                <input id="end" type="date" className="input" min={start ? addDays(start, 1) : todayISO()} value={end}
+                <input id="end" type="date" className="input" min={start ? addDays(start, 1) : todayISO()} max={start ? lastEndISO(start) : undefined} value={end}
                   onChange={(e) => setEnd(e.target.value)} required />
               </div>
               <button type="submit" className="btn-accent py-3 text-base sm:px-8">ค้นหารถว่าง</button>

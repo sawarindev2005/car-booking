@@ -24,10 +24,12 @@ public class DashboardService {
 
     private final BookingRepository bookingRepository;
     private final CarRepository carRepository;
+    private final BookingPolicy policy;
 
-    public DashboardService(BookingRepository bookingRepository, CarRepository carRepository) {
+    public DashboardService(BookingRepository bookingRepository, CarRepository carRepository, BookingPolicy policy) {
         this.bookingRepository = bookingRepository;
         this.carRepository = carRepository;
+        this.policy = policy;
     }
 
     @Transactional(readOnly = true)
@@ -36,7 +38,7 @@ public class DashboardService {
         for (BookingStatus s : BookingStatus.values()) counts.put(s, bookingRepository.countByStatus(s));
 
         // "ว่างวันนี้" = รถสถานะ AVAILABLE ที่ไม่มี booking คร่อมวันนี้ (นับวันนี้เป็นช่วง [วันนี้, พรุ่งนี้))
-        LocalDate today = LocalDate.now();
+        LocalDate today = policy.today();
         long availableToday = carRepository.count(
                 hasStatus(CarStatus.AVAILABLE).and(availableBetween(today, today.plusDays(1))));
         long maintenance = carRepository.count(hasStatus(CarStatus.MAINTENANCE));

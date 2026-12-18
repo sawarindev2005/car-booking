@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { carsApi } from '../api/cars'
 import CarCard from '../components/CarCard'
 import { Alert, EmptyState, ErrorState, Loading } from '../components/States'
-import { CAR_TYPES, addDays, formatDate, todayISO } from '../utils/format'
+import { CAR_TYPES, addDays, formatDate, lastEndISO, lastStartISO, todayISO } from '../utils/format'
 import { getErrorMessage } from '../utils/errors'
 import { usePageTitle } from '../utils/usePageTitle'
 
@@ -89,12 +89,12 @@ export default function CarList() {
         <form onSubmit={apply} noValidate className={`panel h-fit space-y-4 p-4 ${filtersOpen ? '' : 'hidden'} lg:block`} aria-label="ตัวกรองรถ">
           <div>
             <label htmlFor="f-start" className="label">วันรับรถ</label>
-            <input id="f-start" type="date" className="input" min={todayISO()} value={draft.startDate}
-              onChange={(e) => setDraft((d) => ({ ...d, startDate: e.target.value, endDate: e.target.value && d.endDate <= e.target.value ? addDays(e.target.value, 1) : d.endDate }))} />
+            <input id="f-start" type="date" className="input" min={todayISO()} max={lastStartISO()} value={draft.startDate}
+              onChange={(e) => setDraft((d) => ({ ...d, startDate: e.target.value, endDate: e.target.value && (d.endDate <= e.target.value || d.endDate > lastEndISO(e.target.value)) ? addDays(e.target.value, 1) : d.endDate }))} />
           </div>
           <div>
             <label htmlFor="f-end" className="label">วันคืนรถ</label>
-            <input id="f-end" type="date" className="input" min={draft.startDate ? addDays(draft.startDate, 1) : todayISO()}
+            <input id="f-end" type="date" className="input" min={draft.startDate ? addDays(draft.startDate, 1) : todayISO()} max={draft.startDate ? lastEndISO(draft.startDate) : undefined}
               value={draft.endDate} onChange={set('endDate')} />
           </div>
           <div>

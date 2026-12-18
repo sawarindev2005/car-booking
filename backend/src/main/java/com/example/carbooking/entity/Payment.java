@@ -26,6 +26,10 @@ public class Payment {
     @Column(nullable = false, length = 10)
     private PaymentStatus status = PaymentStatus.WAITING;
 
+    // optimistic locking: Hibernate เพิ่มเลขนี้ทุกครั้งที่ UPDATE และใส่ "WHERE version = ?" ถ้าแถวถูกคนอื่นแก้ไปก่อนจะได้ 409
+    @Version
+    private long version;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -42,4 +46,5 @@ public class Payment {
     public PaymentStatus getStatus() { return status; }
     public void setStatus(PaymentStatus status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public long getVersion() { return version; }
 }

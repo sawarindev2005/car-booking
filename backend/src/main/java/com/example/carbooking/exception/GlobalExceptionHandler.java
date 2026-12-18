@@ -58,6 +58,20 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.PAYLOAD_TOO_LARGE, "ไฟล์ใหญ่เกินกำหนด (ไฟล์ละไม่เกิน 5MB)", req, null);
     }
 
+    // แถวถูกคนอื่นแก้ไปก่อน (@Version ไม่ตรง) เช่น ลูกค้ายกเลิกพร้อมกับแอดมินอนุมัติสลิป — ให้โหลดข้อมูลใหม่แล้วลองอีกครั้ง
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(Exception ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "ข้อมูลนี้เพิ่งถูกแก้ไขโดยผู้อื่น กรุณาโหลดใหม่แล้วลองอีกครั้ง", req, null);
+    }
+
+    // ชน unique constraint ใน DB (เช่น สมัครด้วยอีเมลเดียวกันพร้อมกันสองครั้ง จนหลุดการเช็กในโค้ด) — เป็นปัญหาข้อมูลซ้ำ ไม่ใช่ 500
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleIntegrity(org.springframework.dao.DataIntegrityViolationException ex,
+                                                         HttpServletRequest req) {
+        log.warn("Data integrity violation on {}: {}", req.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT, "ข้อมูลซ้ำหรือขัดแย้งกับข้อมูลที่มีอยู่แล้ว", req, null);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleOther(Exception ex, HttpServletRequest req) {
         log.error("Unhandled error", ex);
