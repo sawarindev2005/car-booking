@@ -27,10 +27,11 @@ public class CarController {
             @RequestParam(required = false) Integer seats,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(defaultValue = "false") boolean withPhoto,
             @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size) {
-        return carService.search(type, minPrice, maxPrice, seats, startDate, endDate, sort, page, size);
+        return carService.search(type, minPrice, maxPrice, seats, startDate, endDate, withPhoto, sort, page, size);
     }
 
     @GetMapping("/{id}")

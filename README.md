@@ -51,7 +51,7 @@ cd frontend ; npm install ; npm run dev # http://localhost:5173 (proxy /api ไ�
 
 ```powershell
 cd backend
-./mvnw test    # 123 เทสต์ ใช้ Testcontainers (MySQL) จึงต้องเปิด Docker ไว้
+./mvnw test    # 124 เทสต์ ใช้ Testcontainers (MySQL) จึงต้องเปิด Docker ไว้
 ```
 
 ครอบคลุม: auth/JWT, การจอง (ซ้อนวัน, วันที่ไม่ถูกต้อง, จำนวนวันสูงสุด, โซนเวลา, ยกเลิก, concurrency, optimistic locking, สถานะ), รูปภาพ, ชำระเงิน/สลิป, อีเมล, รีวิว, รายงาน, profile prod ไม่มีบัญชีตัวอย่าง
@@ -76,7 +76,7 @@ cd backend
 - `GET /api/users/me`, `PUT /api/users/me`
 
 **รถ (public)**
-- `GET /api/cars` — กรอง `type, minPrice, maxPrice, seats, startDate, endDate, sort` + `page, size`
+- `GET /api/cars` — กรอง `type, minPrice, maxPrice, seats, startDate, endDate, withPhoto, sort` + `page, size`
 - `GET /api/cars/{id}`, `GET /api/cars/{id}/availability`, `GET /api/cars/{id}/reviews`
 
 **การจอง / ชำระเงิน / รีวิว**
@@ -129,6 +129,7 @@ cd backend
 - **ความลับ**: ค่าทั้งหมดอ่านจาก `.env` (ไม่ commit) — ห้ามใส่ secret ลงโค้ด
 - **ไฟล์อัปโหลด** เก็บใน Docker volume `uploads_data` (รูปรถ `/uploads/cars/**` เป็น public, สลิปไม่เป็น public)
 - **เลขบัญชีรับโอน**: ยังไม่ได้กำหนด ให้แก้ข้อความในหน้า `MyBookings` (ส่วนชำระเงิน) ให้ตรงกับบัญชีจริง
+- **รูปรถบนหน้าแรก**: ใช้รูปตัดพื้นหลังใน `frontend/src/assets/cars/` จับคู่ตามยี่ห้อ/รุ่นใน `frontend/src/data/showroom.js` รถที่ไม่มีในรายการจะใช้รูปที่แอดมินอัปโหลด
 - **อีเมล**: ส่งแบบ async ถ้าส่งไม่สำเร็จจะบันทึก log เท่านั้น ไม่กระทบการจอง
 - **รายงาน**: รายได้นับจากการจอง COMPLETED จัดกลุ่มตามเดือนของวันคืนรถ; รถยอดนิยมนับการจองที่ไม่ถูกยกเลิก
 - ล้างข้อมูลทั้งหมดรวมฐานข้อมูล: `docker compose down -v`

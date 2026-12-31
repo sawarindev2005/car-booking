@@ -68,6 +68,17 @@ class CarImageApiTest extends ApiTestBase {
     }
 
     @Test
+    void carList_withPhoto_showsOnlyCarsThatHaveImages() throws Exception {
+        String idPath = "$.content[?(@.id == " + carId + ")]";
+        mvc.perform(get("/api/cars?size=50")).andExpect(jsonPath(idPath).isNotEmpty());
+        mvc.perform(get("/api/cars?size=50&withPhoto=true")).andExpect(status().isOk()).andExpect(jsonPath(idPath).isEmpty());
+
+        uploadOk(file("a.jpg", "image/jpeg", jpeg(100)), file("b.png", "image/png", png(100)));
+        // สองรูปต้องไม่ทำให้รถซ้ำสองแถว
+        mvc.perform(get("/api/cars?size=50&withPhoto=true")).andExpect(jsonPath(idPath, org.hamcrest.Matchers.hasSize(1)));
+    }
+
+    @Test
     void upload_rejectsNonImages_evenIfNamedJpg() throws Exception {
         mvc.perform(upload(admin, file("evil.jpg", "image/jpeg", "<script>alert(1)</script>".getBytes())))
                 .andExpect(status().isBadRequest());

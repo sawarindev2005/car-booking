@@ -10,6 +10,7 @@ export default function Credits() {
       <p className="mt-3 text-muted">
         รูปรถในเว็บไซต์มาจาก Wikimedia Commons ใช้ตามใบอนุญาตของแต่ละรูป
         บางคันอาจเป็นรุ่นหรือปีที่ใกล้เคียงกับรถที่ให้เช่า
+        ทุกรูปมีฉบับดัดแปลงที่ใช้ในเว็บด้วย: ตัดพื้นหลังออก ปิดเลขทะเบียน และปรับแสงบางส่วน
       </p>
       <ul className="mt-6 divide-y divide-line rounded-sm border border-line bg-white">
         {credits.map((c) => (

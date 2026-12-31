@@ -2,18 +2,27 @@ import { Link } from 'react-router-dom'
 import CarImage from './CarImage'
 import PlateBadge from './PlateBadge'
 import { RatingSummary } from './StarRating'
+import { showroomOf } from '../data/showroom'
 import { CAR_TYPES, FUELS, TRANSMISSIONS, formatPrice } from '../utils/format'
 
 const chip = 'rounded-full bg-paper px-2.5 py-1 text-xs text-muted'
 
 // search = query string ที่จะแนบไปหน้ารายละเอียด (เช่น ?startDate=..&endDate=..) เพื่อไม่ให้วันที่หาย
 export default function CarCard({ car, search = '' }) {
+  const show = showroomOf(car)
   return (
     <Link
       to={`/cars/${car.id}${search}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-[0_12px_32px_-16px_rgba(15,107,107,0.45)]"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-[0_12px_32px_-16px_rgba(20,22,26,0.45)]"
     >
-      <CarImage url={car.primaryImageUrl} alt={`${car.brand} ${car.model}`} className="aspect-[4/3] w-full" />
+      {show ? (
+        <div className="aspect-[4/3] w-full overflow-hidden p-3" style={{ background: show.bg }}>
+          <img src={show.image} alt={`${car.brand} ${car.model}`} loading="lazy"
+            className="h-full w-full object-contain drop-shadow-[0_12px_8px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105" />
+        </div>
+      ) : (
+        <CarImage url={car.primaryImageUrl} alt={`${car.brand} ${car.model}`} className="aspect-[4/3] w-full" />
+      )}
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
