@@ -31,6 +31,11 @@ public final class CarSpecifications {
         return (root, q, cb) -> cb.greaterThanOrEqualTo(root.get("seats"), seats);
     }
 
+    /** เฉพาะรถที่มีรูปอย่างน้อยหนึ่งรูป (หน้าแรกใช้ เพราะเน้นรูปรถ) */
+    public static Specification<Car> hasPhoto() {
+        return (root, q, cb) -> cb.isNotEmpty(root.get("images"));
+    }
+
     public static Specification<Car> keyword(String kw) {
         String like = "%" + kw.toLowerCase() + "%";
         return (root, q, cb) -> cb.or(

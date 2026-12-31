@@ -2,6 +2,10 @@
 @import "@fontsource/prompt/500.css";
 @import "@fontsource/prompt/600.css";
 @import "@fontsource/prompt/700.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "@fontsource/chakra-petch/700-italic.css";
 @import "@fontsource/ibm-plex-sans-thai/400.css";
 @import "@fontsource/ibm-plex-sans-thai/500.css";
 @import "@fontsource/ibm-plex-sans-thai/600.css";
@@ -31,7 +35,60 @@
   :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
 }
 
+/* หน้าฝั่งลูกค้า (Layout ใส่ class นี้ให้ทุกหน้าที่ไม่ใช่ /admin): เปลี่ยนชุดสี ฟอนต์หัวข้อ และมุมเป็นแนวสปอร์ต
+   โดยทับตัวแปรเดิม จึงไม่ต้องแก้ class ในแต่ละหน้า และหน้าแอดมินยังใช้ธีมเดิม */
+.site {
+  --font-display: "Chakra Petch", "IBM Plex Sans Thai", ui-sans-serif, sans-serif;
+  --color-ink: #1c1e22;
+  --color-paper: #e6e8ea;
+  --color-line: #cfd3d7;
+  --color-muted: #4d5157;
+  --color-forest: #1c1e22;
+  --color-forest-dark: #3a3e45;
+  --color-mist: #dfe2e5;
+  --color-brass: #b0121d;
+  --color-brass-dark: #8e0e17;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --radius-2xl: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.site .btn-accent { color: #ffffff; }
+
 @layer components {
+  /* ---------- แถบเลือกรถหน้าแรก (components/CarSelector.jsx) ---------- */
+  .car-select, .car-select-wait { height: 27.5rem; margin-inline: -60px; }
+  .car-select { display: flex; gap: 10px; }
+  .car-select-wait { background: var(--color-forest-dark); }
+  .car-select-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; background: #6b7178; transform: skewX(-11deg); transition: flex-grow .5s cubic-bezier(.2,.8,.2,1); }
+  .car-select-panel[aria-pressed="true"] { flex-grow: 4.2; }
+  .car-select-panel:focus-visible { outline: 4px solid #ffffff; outline-offset: -8px; }
+  .car-select-stage { position: absolute; inset: 0 -90px; transform: skewX(11deg); }
+  .car-select-car { position: absolute; left: 50%; bottom: -10px; width: 820px; max-width: none; transform: translateX(-74%); filter: drop-shadow(0 22px 14px rgb(0 0 0 / .4)); transition: width .5s cubic-bezier(.2,.8,.2,1), bottom .5s, transform .5s; }
+  [data-faces="left"] .car-select-car { transform: translateX(-26%); }
+  [aria-pressed="true"] .car-select-car { width: min(610px, 46vw); bottom: 44px; transform: translateX(-50%); }
+  [aria-pressed="true"][data-faces="left"] .car-select-car { width: min(520px, 40vw); }
+  .car-select-name { display: none; }
+
+  /* มือถือ/แท็บเล็ต: คันที่เลือกเต็มความกว้างอยู่บน คันอื่นเป็นปุ่มเห็นทั้งคันพร้อมชื่อรุ่น */
+  @media (width < 64rem) {
+    .car-select { display: grid; grid-template-columns: repeat(var(--others), minmax(0, 1fr)); gap: 6px; height: auto; margin-inline: 0; }
+    .car-select-wait { height: calc(min(66vw, 420px) + 110px); margin-inline: 0; }
+    .car-select-panel { height: 104px; transform: skewX(-8deg); }
+    .car-select-stage { inset: 0; transform: skewX(8deg); }
+    .car-select-panel .car-select-car, .car-select-panel[data-faces="left"] .car-select-car { left: 50%; bottom: 36px; width: 94%; height: 58px; object-fit: contain; transform: translateX(-50%); transition: none; filter: drop-shadow(0 4px 3px rgb(0 0 0 / .3)); }
+    .car-select-name { display: block; position: absolute; inset-inline: 0; bottom: 0; padding: 4px 2px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: skewX(8deg); text-align: center; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .car-select-panel[aria-pressed="true"] { order: -1; grid-column: 1 / -1; height: min(66vw, 420px); transform: none; }
+    [aria-pressed="true"] .car-select-stage { transform: none; }
+    .car-select-panel[aria-pressed="true"] .car-select-car { bottom: 5%; width: 92%; height: 88%; filter: drop-shadow(0 22px 14px rgb(0 0 0 / .4)); }
+    [aria-pressed="true"] .car-select-name { display: none; }
+  }
+
+  /* ช่องวันที่แบบเส้นใต้บนพื้นเข้ม */
+  .date-line { display: block; width: 100%; border-bottom: 3px solid #ffffff; padding-block: 7px; background: transparent; color: #ffffff; color-scheme: dark; font-size: 1.2rem; font-weight: 700; }
+  .date-line:focus-visible { outline-color: #ffffff; }
+
   .btn, .btn-primary, .btn-accent, .btn-outline, .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply bg-forest text-white hover:bg-forest-dark; }
   .btn-accent { @apply bg-brass text-ink hover:bg-brass-dark; }

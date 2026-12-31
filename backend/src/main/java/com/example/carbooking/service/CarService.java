@@ -40,12 +40,14 @@ public class CarService {
     /** ค้นหารถ: แสดงเฉพาะรถ AVAILABLE; ถ้าส่งวันที่มา จะกรองเอาเฉพาะรถที่ว่างตลอดช่วงนั้น */
     @Transactional(readOnly = true)
     public PageResponse<CarResponse> search(CarType type, BigDecimal minPrice, BigDecimal maxPrice, Integer seats,
-                                            LocalDate startDate, LocalDate endDate, String sort, int page, int size) {
+                                            LocalDate startDate, LocalDate endDate, boolean withPhoto, String sort,
+                                            int page, int size) {
         Specification<Car> spec = hasStatus(CarStatus.AVAILABLE);
         if (type != null) spec = spec.and(hasType(type));
         if (minPrice != null) spec = spec.and(priceAtLeast(minPrice));
         if (maxPrice != null) spec = spec.and(priceAtMost(maxPrice));
         if (seats != null) spec = spec.and(seatsAtLeast(seats));   // ที่นั่ง >= ค่าที่ระบุ
+        if (withPhoto) spec = spec.and(hasPhoto());
 
         if (startDate != null || endDate != null) {
             if (startDate == null || endDate == null) {
